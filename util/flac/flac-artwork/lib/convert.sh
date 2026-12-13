@@ -2,7 +2,7 @@
 # Embed folder cover into a FLAC, or extract embedded art to cover.jpg.
 
 _art_has_picture() {
-  metaflac --list --block-type=PICTURE -- "$1" 2>/dev/null | grep -q 'type: 6 (PICTURE)'
+  grep -q 'type: 6 (PICTURE)' < <(metaflac --list --block-type=PICTURE -- "$1" 2>/dev/null)
 }
 
 _art_find_cover() {

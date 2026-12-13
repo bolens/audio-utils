@@ -54,7 +54,7 @@ test_chapters_write_ffmetadata_rejects_invalid_times_atomically() {
     fi
     assert_eq "$(cat "$T/chapters.ffmeta")" "keep me" "destination preserved"
   done
-  if find "$T" -maxdepth 1 -name '.chapters.*' -print -quit | grep -q .; then
+  if grep -q . < <(find "$T" -maxdepth 1 -name '.chapters.*' -print -quit); then
     fail "failed chapter write leaked a temporary file"
   fi
 }

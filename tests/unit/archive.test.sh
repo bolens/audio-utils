@@ -72,7 +72,7 @@ test_archive_snapshot_is_deterministic_and_atomic() {
   cmp -s "$T/snapshots/one.jsonl" "$T/snapshots/two.jsonl" || \
     fail "identical packages produced different snapshots"
   assert_grep '"path":"sub/b file"' "$T/snapshots/one.jsonl"
-  if find "$T/snapshots" -name '.archive-snapshot.*' -print -quit | grep -q .; then
+  if grep -q . < <(find "$T/snapshots" -name '.archive-snapshot.*' -print -quit); then
     fail "snapshot temporary file leaked"
   fi
 }

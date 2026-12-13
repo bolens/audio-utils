@@ -33,10 +33,10 @@ archive_package_verify() {
   if ((par2 > 0)); then
     [[ -s "$dir/archive.par2" ]] || return 1
   else
-    ! find -P "$dir" -maxdepth 1 -type f -name 'archive*.par2' -print -quit | grep -q . || return 1
+    ! grep -q . < <(find -P "$dir" -maxdepth 1 -type f -name 'archive*.par2' -print -quit) || return 1
   fi
   if [[ "$preserved" == true ]]; then
-    find -P "$dir" -type f -name '*.source.mka' -print -quit | grep -q . || return 1
+    grep -q . < <(find -P "$dir" -type f -name '*.source.mka' -print -quit) || return 1
   fi
   if [[ "$sealed" == true ]]; then
     [[ ! -w "$dir/SHA256SUMS" && ! -w "$dir/ARCHIVE_COMPLETE.json" ]] || return 1

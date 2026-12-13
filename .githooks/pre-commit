@@ -33,18 +33,22 @@ shellcheck -x -- "${staged[@]}"
 
 # CI's make check-lib uses -a over the full lib graph; that catches follow-through
 # issues (e.g. SC1091 via lib/cli → media) that per-file -x can miss.
-if git diff --cached --name-only --diff-filter=ACM | grep -qE '^lib/'; then
+# Feed grep -q without a pipe: under pipefail an early grep exit can SIGPIPE the
+# producer and make the test fail nondeterministically (ShellCheck SC2337).
+staged_all=$(git diff --cached --name-only --diff-filter=ACM)
+
+if grep -qE '^lib/' <<<"$staged_all"; then
   echo "pre-commit: make check-lib (lib/ changed)" >&2
   make -s check-lib
 fi
 
-if git diff --cached --name-only --diff-filter=ACM | grep -qE '^mcp/.*\.sh$'; then
+if grep -qE '^mcp/.*\.sh$' <<<"$staged_all"; then
   echo "pre-commit: make check-mcp (mcp/ changed)" >&2
   make -s check-mcp
 fi
 
 # Test harness / scripts are checked with the same flags CI uses for that set.
-if git diff --cached --name-only --diff-filter=ACM | grep -qE '^(tests/|scripts/)'; then
+if grep -qE '^(tests/|scripts/)' <<<"$staged_all"; then
   echo "pre-commit: make check-tests (tests/ or scripts/ changed)" >&2
   make -s check-tests
 fi

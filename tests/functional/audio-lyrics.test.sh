@@ -48,8 +48,8 @@ test_import_writes_sidecar_into_tag() {
 
   run_tool "$_TOOL" --import -j 1 "$T/album"
   assert_eq "$(tool_rc)" 0 "rc ($(tool_out | tail -3))"
-  metaflac --show-tag=LYRICS "$T/album/track.flac" \
-    | grep -q "imported line" || fail "LYRICS tag not written"
+  grep -q "imported line" < <(metaflac --show-tag=LYRICS "$T/album/track.flac") \
+    || fail "LYRICS tag not written"
 }
 
 test_import_respects_existing_tag_without_overwrite() {
@@ -61,8 +61,8 @@ test_import_respects_existing_tag_without_overwrite() {
 
   run_tool "$_TOOL" --import -j 1 -S "$T/s.csv" "$T/album"
   assert_eq "$(tool_rc)" 0
-  metaflac --show-tag=LYRICS "$T/album/track.flac" \
-    | grep -q "original words" || fail "existing tag must survive without -y"
+  grep -q "original words" < <(metaflac --show-tag=LYRICS "$T/album/track.flac") \
+    || fail "existing tag must survive without -y"
   assert_grep "tag-exists" "$T/s.csv"
 }
 

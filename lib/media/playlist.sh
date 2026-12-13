@@ -32,13 +32,13 @@ playlist_detect_format() {
     *.xspf) printf 'xspf\n'; return 0 ;;
   esac
   if [[ -f "$f" ]]; then
-    if head -n 5 -- "$f" 2>/dev/null | grep -qi '\[playlist\]'; then
+    if grep -qi '\[playlist\]' < <(head -n 5 -- "$f" 2>/dev/null); then
       printf 'pls\n'; return 0
     fi
-    if head -n 20 -- "$f" 2>/dev/null | grep -qi '<playlist'; then
+    if grep -qi '<playlist' < <(head -n 20 -- "$f" 2>/dev/null); then
       printf 'xspf\n'; return 0
     fi
-    if head -n 1 -- "$f" 2>/dev/null | grep -qi '#extm3u'; then
+    if grep -qi '#extm3u' < <(head -n 1 -- "$f" 2>/dev/null); then
       printf 'm3u\n'; return 0
     fi
   fi
