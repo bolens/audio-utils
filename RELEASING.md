@@ -56,7 +56,7 @@ tooling, including Spec Kit validation, actionlint and zizmor. The duplicate hos
 CI, Source lint and Workflow lint workflows are retired. Require the six native PR
 checks on the current head.
 
-Use the [shared local reproduction instructions](https://github.com/bolens/.github/blob/7603518f305fb76f7bb1b9979f2692521f633b82/docs/source-lint.md)
+Use the [shared local reproduction instructions](https://github.com/bolens/.github/blob/cbe2f2d4e393819c9041853aee2b055807fec90d/docs/source-lint.md)
 with the same pinned tooling revision. Review exclusions when adding source files;
 generated and imported files retain their native validation. See the
 [cutover contract](docs/docker.md) for profile, flag, and protection ordering.

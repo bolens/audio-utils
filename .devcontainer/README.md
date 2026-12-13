@@ -10,7 +10,7 @@ packages. Setup installs dependencies from this checkout's lockfiles and runs
 `bash .devcontainer/post-create.sh` after changing dependency lockfiles.
 
 Includes FFmpeg, FLAC, SoX, MediaInfo, Chromaprint, rsgain, BPM tools and
-parity utilities, plus CI-pinned ShellCheck 0.11.0. Run `make test-all` for
+parity utilities, plus CI-pinned ShellCheck 0.12.0. Run `make test-all` for
 codec integration coverage.
 Proprietary codecs and optical-disc hardware remain optional. Use disposable
 media fixtures.

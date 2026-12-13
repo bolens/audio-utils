@@ -4,7 +4,7 @@ labels:
   backend: docker
 clone:
   git:
-    image: woodpeckerci/plugin-git:2.11.0@sha256:9802cb7852dcf31f9c5c1d1ddeadfb9002d4fae85751f7b6a792eedb267bcc59
+    image: woodpeckerci/plugin-git:2.12.1@sha256:b8d2401997be68ec25d62bd753fe5d30236e029fe007a5e823177e0e485ae205
     settings:
       depth: 0
       partial: false
@@ -17,7 +17,7 @@ when:
       - cron
 steps:
   - name: functional-latest
-    image: node:26-trixie@sha256:6d2c7d5d074bf72f81ddc252b4fbb5d625bc028eeda49cb4b8c2ff8eda1ee617
+    image: node:26-trixie@sha256:dbb2466ce9312874d6fb2e7424c0b85a11ba3da17d1c322d0760c78c47d031ff
     environment:
       LANG: C.UTF-8
       LC_ALL: C.UTF-8

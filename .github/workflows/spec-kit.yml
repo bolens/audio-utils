@@ -14,6 +14,6 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: bolens/.github/.github/workflows/reusable-spec-kit-update.yml@7159a187479e511a9420f8f4eec93246a43fea12
+    uses: bolens/.github/.github/workflows/reusable-spec-kit-update.yml@cbe2f2d4e393819c9041853aee2b055807fec90d
     with:
-      tooling-ref: 7159a187479e511a9420f8f4eec93246a43fea12
+      tooling-ref: cbe2f2d4e393819c9041853aee2b055807fec90d

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Match the repository's CI ShellCheck release on both supported architectures.
 set -euo pipefail
-version=v0.11.0
+version=v0.12.0
 case "$(uname -m)" in
-  x86_64) arch=x86_64; checksum=8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198 ;;
-  aarch64|arm64) arch=aarch64; checksum=12b331c1d2db6b9eb13cfca64306b1b157a86eb69db83023e261eaa7e7c14588 ;;
+  x86_64) arch=x86_64; checksum=28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754 ;;
+  aarch64|arm64) arch=aarch64; checksum=ce1d8583a588c1065afc6808ee2d80746d463228323281e625300b3c5df35491 ;;
   *) echo "Unsupported ShellCheck architecture" >&2; exit 1 ;;
 esac
 scratch=$(mktemp -d)

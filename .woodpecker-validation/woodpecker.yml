@@ -4,7 +4,7 @@ labels:
   backend: docker
 clone:
   git:
-    image: woodpeckerci/plugin-git:2.11.0@sha256:9802cb7852dcf31f9c5c1d1ddeadfb9002d4fae85751f7b6a792eedb267bcc59
+    image: woodpeckerci/plugin-git:2.12.1@sha256:b8d2401997be68ec25d62bd753fe5d30236e029fe007a5e823177e0e485ae205
     settings:
       depth: 0
       partial: false
@@ -17,7 +17,7 @@ when:
       - cron
 steps:
   - name: verify
-    image: node:26-trixie@sha256:6d2c7d5d074bf72f81ddc252b4fbb5d625bc028eeda49cb4b8c2ff8eda1ee617
+    image: node:26-trixie@sha256:dbb2466ce9312874d6fb2e7424c0b85a11ba3da17d1c322d0760c78c47d031ff
     environment:
       CI: 'true'
       LANG: C.UTF-8
@@ -43,7 +43,7 @@ steps:
       - python3 -m unittest discover -s tests -p test_native_pipeline_status.py -v
       - cd mcp/npm && npm test && npm audit --omit=dev
   - name: fleet-contracts
-    image: node:26-trixie@sha256:6d2c7d5d074bf72f81ddc252b4fbb5d625bc028eeda49cb4b8c2ff8eda1ee617
+    image: node:26-trixie@sha256:dbb2466ce9312874d6fb2e7424c0b85a11ba3da17d1c322d0760c78c47d031ff
     environment:
       CI: 'true'
       LANG: C.UTF-8
@@ -65,7 +65,7 @@ steps:
       - hadolint --failure-threshold warning Dockerfile
       - hadolint --failure-threshold warning .devcontainer/Dockerfile
   - name: runtime-image
-    image: woodpeckerci/plugin-kaniko:2.3.4@sha256:497071c44ffd0c24d6e3e3e49993c33a6544eb30a5e3f887c031d2b643238432
+    image: woodpeckerci/plugin-kaniko:2.3.5@sha256:a481d1dbf661af90b6781735438a35c7b03a9d20510a8b4e5aa16166ea609e0b
     when:
       - path: [Dockerfile, .dockerignore, Makefile, lib/**, conversion/**, util/**, mcp/**, .woodpecker/**]
       - event: [manual, cron]
@@ -76,7 +76,7 @@ steps:
       dockerfile: Dockerfile
       context: .
   - name: devcontainer-image
-    image: woodpeckerci/plugin-kaniko:2.3.4@sha256:497071c44ffd0c24d6e3e3e49993c33a6544eb30a5e3f887c031d2b643238432
+    image: woodpeckerci/plugin-kaniko:2.3.5@sha256:a481d1dbf661af90b6781735438a35c7b03a9d20510a8b4e5aa16166ea609e0b
     when:
       - path: [.devcontainer/**, .woodpecker/**]
       - event: [manual, cron]
