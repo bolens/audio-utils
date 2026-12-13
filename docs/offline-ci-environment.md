@@ -154,11 +154,10 @@ A mismatch never triggers an online fallback or a shared writable cache.
 ## Retained workflow boundaries
 
 This image replaces only the native Linux Nix step; it does not make the other
-five distribution/tool/minimum-runtime lanes network-independent. Retain hosted
-macOS, actual Docker runtime acceptance, exported Docker development-image and
-VS Code devcontainer checks, plus their required aggregate. The hosted Linux Nix
-fallback remains controlled by `WOODPECKER_NIX_CI`; Nix/devenv setup also serves
-the retained Docker export test.
+five distribution/tool/minimum-runtime lanes network-independent. Hosted macOS,
+exported Docker development-image and VS Code devcontainer checks are a manual
+fallback workflow; actual Docker runtime acceptance runs on main in the hosted
+publication bridge. Nix/devenv setup also serves the manual Docker export test.
 
 The hosted exact-image publication bridge retains scoped permissions and full
 Docker acceptance. Product signed-tag/release and signing/OIDC responsibilities

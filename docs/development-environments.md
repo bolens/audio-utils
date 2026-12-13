@@ -71,12 +71,12 @@ gate in a pinned Nix container, without a Docker socket, host mounts or publishe
 credentials. Nix builds use one job and two cores; application tests use bounded workers.
 The generated validation-only profile includes the same gate and check identity.
 
-Keep `WOODPECKER_NIX_CI` absent or false until the exact PR and genuine merged-main
-native runs pass. Only then may the operator set it to literal `true` to skip the
-duplicate hosted Linux `devenv test` step. Clearing the flag restores that check.
-The flag does not skip macOS, actual Docker development/runtime/editor-image
-validation, or OIDC signing, and does not authorize publishing. Source review and
-workflow parsing do not prove cold-store Nix execution or native parity.
+The hosted Development environment workflow is now a manual fallback
+(`workflow_dispatch`). It runs macOS `devenv test`, the exported Docker
+development image and the VS Code devcontainer post-create checks, which need
+Nix on macOS or a Docker daemon. Run it before merging changes to those
+environments until the mac01 Woodpecker runner has Nix. Woodpecker lints and
+builds both Dockerfiles on every relevant PR.
 
 ### Offline CI toolchain consumer
 
@@ -88,8 +88,8 @@ the job never falls back to host caches or online dependency fetches.
 
 Ordinary local `devenv` setup above is unchanged. The
 [offline environment guide](offline-ci-environment.md) owns preparation, admission,
-publication and rollback. Preserve all six native identities, validation mirrors,
-macOS, real Docker export and devcontainer checks. Rollback pairs a previously
+publication and rollback. Preserve all six native identities and validation mirrors; run the manual
+macOS, real Docker export and devcontainer fallback for environment changes. Rollback pairs a previously
 accepted image with compatible dependency inputs.
 
 ## devenv 2.4 offline toolchain

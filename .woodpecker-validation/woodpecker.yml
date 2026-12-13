@@ -59,3 +59,30 @@ steps:
       JOBS: '2'
     commands:
       - /opt/audio-ci/python /opt/audio-ci/offline_environment.py run --root "$CI_WORKSPACE"
+  - name: container-lint
+    image: docker.io/hadolint/hadolint:v2.16.1-debian@sha256:951bcea0b2477d88ccee6bb87c5b089a2f7820e47a0690ad57ba3e1595124d90
+    commands:
+      - hadolint --failure-threshold warning Dockerfile
+      - hadolint --failure-threshold warning .devcontainer/Dockerfile
+  - name: runtime-image
+    image: woodpeckerci/plugin-kaniko:2.3.4@sha256:497071c44ffd0c24d6e3e3e49993c33a6544eb30a5e3f887c031d2b643238432
+    when:
+      - path: [Dockerfile, .dockerignore, Makefile, lib/**, conversion/**, util/**, mcp/**, .woodpecker/**]
+      - event: [manual, cron]
+    settings:
+      dry-run: true
+      registry: ghcr.io
+      repo: bolens/audio-utils
+      dockerfile: Dockerfile
+      context: .
+  - name: devcontainer-image
+    image: woodpeckerci/plugin-kaniko:2.3.4@sha256:497071c44ffd0c24d6e3e3e49993c33a6544eb30a5e3f887c031d2b643238432
+    when:
+      - path: [.devcontainer/**, .woodpecker/**]
+      - event: [manual, cron]
+    settings:
+      dry-run: true
+      registry: ghcr.io
+      repo: bolens/audio-utils-devcontainer
+      dockerfile: .devcontainer/Dockerfile
+      context: .devcontainer

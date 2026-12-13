@@ -33,6 +33,7 @@ where supported. Distribution packages resolve from the configured Debian
 repositories at build time. Update image pins and rerun setup and native checks
 together. Existing native and Nix workflows remain available independently.
 
-Pull requests changing `.devcontainer/` build this Dockerfile and run the
-post-create smoke checks against a mounted checkout in CI. Their result feeds
-the required Development environment check; unrelated changes skip this image.
+Pull requests changing `.devcontainer/` lint and build this Dockerfile in the
+Woodpecker `woodpecker` workflow (`container-lint`, `devcontainer-image`). Running
+the post-create smoke checks against a mounted checkout needs a Docker daemon, so
+it stays in the manual GitHub Development environment workflow.

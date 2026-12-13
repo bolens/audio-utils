@@ -53,7 +53,7 @@ fi
 
 REPO_ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 
-# Mirrors the CI functional job's dependency list (.github/workflows/ci.yml).
+# Mirrors the Woodpecker functional lanes' dependency list (.woodpecker/functional-*.yml).
 PKGS="ffmpeg flac bpm-tools musepack-tools libchromaprint-tools
   cmake g++ unzip zip rsgain pkg-config git sox libsox-fmt-all
   libfftw3-dev libavcodec-dev libavformat-dev libavutil-dev libswresample-dev
