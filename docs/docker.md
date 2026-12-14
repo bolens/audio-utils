@@ -161,9 +161,11 @@ Coordinate the flag and publishing-owner transition before merging this active
 configuration; a missing broker credential fails closed.
 
 The pinned socket-free Kaniko plugin builds one immutable candidate using only
-image-filtered `ghcr_username` and `ghcr_password`. Their source of truth is
+image-filtered `ghcr_username` and `ghcr_password`. They are not repository
+secrets: the Woodpecker stack's `publisher-broker` serves them, and the lease below,
+through repo 11's secret extension. The operator's own GHCR credential is
 `GHCR_USERNAME` and `GHCR_TOKEN` in the `prod` environment of the `audio-utils`
-Infisical project; copy them into Woodpecker from there. A protected-ref broker lease
+Infisical project. A protected-ref broker lease
 `github_publish_lease` provides a short-lived App token in memory for the exact
 source. The native helper verifies archive and registry config/source/platform,
 then dispatches the thin hosted Docker bridge and exits with a pending receipt.
