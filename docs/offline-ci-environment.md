@@ -159,13 +159,18 @@ from its generated script's forge-resolved process directory; both contract
 paths are covered by admission. Successful task output is observed using the
 exact two-space live prefix and actual Python, Bash and Node summaries.
 
-The selected devenv 2.4.0 toolchain was admitted at source
-`70efe22f18478eecc5820917b60d391586aeb30e`, including all six runtime cases,
-both fault cases, the content audit and terminal container lifecycles. Its
-environment key is
-`fc9440ebb343154feb37d84e24801ebbe57ef9e2293b407d5993df99c0c8f7e3`.
-The published manifest
-`ghcr.io/bolens/audio-utils@sha256:b0ef44dbda7f790a6be00232df8bfc716f167b5e8e635d1ddb51874fdac314dd`
+The selected devenv 2.4.0 toolchain was admitted with environment key
+`b25c8a484c7d00d526d91a4cc4c0dd932a186c68714614340ebc095f619a239b`. The
+canonical baseline, both Gitea-path runs, the first GitHub-path run, the
+current-source negative, both fault cases and the content audit ran at source
+`2ce23857611ed934e125e9d84ab7c75381fc3d23`. The second GitHub-path run timed out
+in the MCP gateway's concurrency test; after the `tools/list` fork fix it passed
+at `10da49fe5a7db010174daad6d0c8cd94138e896e`, which changes no bound input.
+All container lifecycles were terminal. The image was prepared on the rootless
+operator daemon by running the recipe's two guarded phases as resource-limited
+containers and committing them, because rootless BuildKit RUN steps expose no
+cgroup limits to the guard. The published manifest
+`ghcr.io/bolens/audio-utils@sha256:803ce85526563c224b95561341d0dd143036872d23a8b4a60292a0eb1baef33e`
 was verified by an anonymous immutable pull. Consumer workflow and documentation
 changes preserve that key; protected PR/main delivery still verifies the final
 source through the selected image.
