@@ -112,6 +112,37 @@ manifest, bind its config/content identity to the admitted image, and pull it
 anonymously. Only then select that digest through a protected consumer change.
 The toolchain tag is not a product release and never updates runtime aliases.
 
+### Operator runtime and credential
+
+Run admission proofs and the push on the operator's rootless Docker daemon, never
+on the host's system daemon. The rootless daemon runs as the operator's user with
+its own socket, images and containers, so CI work cannot reach other stacks;
+containers still run as UID 0 inside and get `/.dockerenv`. On the maintainer
+workstation it is the user `docker.socket` service and the `ci` context. Select
+it for the CI shell instead of changing the default context:
+
+```sh
+export DOCKER_HOST="unix://$XDG_RUNTIME_DIR/docker.sock"
+```
+
+Keep `DOCKER_HOST` unset in other shells, and do not add users to the `docker`
+group for this work.
+
+The package credential lives in the `prod` environment of the `audio-utils`
+Infisical project as `GHCR_USERNAME` and `GHCR_TOKEN`, a classic token limited to
+`read:packages` and `write:packages`. Log in to a private, temporary Docker
+configuration so the token never reaches `~/.docker/config.json`:
+
+```sh
+push_config=$(mktemp -d)
+infisical run --env=prod -- sh -c \
+  'printf %s "$GHCR_TOKEN" | docker --config "$1" login ghcr.io -u "$GHCR_USERNAME" --password-stdin' \
+  sh "$push_config"
+docker --config "$push_config" push "ghcr.io/bolens/audio-utils:ci-env-$KEY"
+docker --config "$push_config" logout ghcr.io
+rm -r -- "$push_config"
+```
+
 ## Consumer and successor changes
 
 The existing `development-environment` step in `.woodpecker/woodpecker.yml` pins
