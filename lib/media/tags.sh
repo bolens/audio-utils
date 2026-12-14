@@ -27,7 +27,7 @@ flac_tag_export() {
 
 # True if FLAC has an embedded PICTURE block.
 flac_has_picture() {
-  metaflac --list --block-type=PICTURE -- "$1" 2>/dev/null | grep -q 'type: 6 (PICTURE)'
+  grep -q 'type: 6 (PICTURE)' < <(metaflac --list --block-type=PICTURE -- "$1" 2>/dev/null)
 }
 
 # Zero-pad track number; preserve optional /TOTAL.

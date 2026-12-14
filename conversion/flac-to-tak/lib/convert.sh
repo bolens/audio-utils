@@ -81,7 +81,7 @@ convert_one() {
   notes="converted;preset=$preset"
   ((force_reconvert)) && notes="reconverted;preset=$preset"
   # Takc writes no tags; surface the loss instead of hiding it (see README).
-  if flac_tag_export "$flac" | grep -q .; then
+  if grep -q . < <(flac_tag_export "$flac"); then
     notes="${notes};tags=dropped"
     log_note "note: TAK output carries no tags (Takc limitation): $tak"
   fi

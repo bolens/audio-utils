@@ -50,7 +50,7 @@ plugin_accept_source() {
   local p=$1
   [[ -d "$p" ]] || return 1
   # find -empty: no files and no subdirs
-  LC_ALL=C find -P "$p" -maxdepth 0 -type d -empty | grep -q .
+  grep -q . < <(LC_ALL=C find -P "$p" -maxdepth 0 -type d -empty)
 }
 
 plugin_banner_extra() {

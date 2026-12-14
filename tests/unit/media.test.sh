@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Unit tests: shared chapter and audio-extension helpers.
+# Unit tests: shared chapter, audio-extension and lossy verification helpers.
 set -euo pipefail
 # shellcheck source=../harness.sh
 source "$(dirname "${BASH_SOURCE[0]}")/../harness.sh"
@@ -54,7 +54,7 @@ test_chapters_write_ffmetadata_rejects_invalid_times_atomically() {
     fi
     assert_eq "$(cat "$T/chapters.ffmeta")" "keep me" "destination preserved"
   done
-  if find "$T" -maxdepth 1 -name '.chapters.*' -print -quit | grep -q .; then
+  if grep -q . < <(find "$T" -maxdepth 1 -name '.chapters.*' -print -quit); then
     fail "failed chapter write leaked a temporary file"
   fi
 }
@@ -75,6 +75,16 @@ test_chapters_m4b_codec_allowlist() {
   chapters_m4b_codec_ok AAC
   chapters_m4b_codec_ok mp4a.40.2
   assert_exit 1 chapters_m4b_codec_ok mp3
+}
+
+test_lossy_duration_tolerance_allows_wma_frame_padding() {
+  # shellcheck source=/dev/null
+  source "$AU_REPO_ROOT/lib/pipeline/lossy.sh"
+  assert_eq "$(lossy_duration_tolerance mp3 44100)" 0.05 "mp3 keeps 50ms"
+  assert_eq "$(lossy_duration_tolerance opus 48000)" 0.05 "opus keeps 50ms"
+  assert_eq "$(lossy_duration_tolerance WMA 44100)" 0.142880 "wma at 44.1kHz"
+  assert_eq "$(lossy_duration_tolerance wma 8000)" 0.562000 "wma at 8kHz"
+  assert_eq "$(lossy_duration_tolerance wma '')" 0.05 "wma without a rate"
 }
 
 run_tests

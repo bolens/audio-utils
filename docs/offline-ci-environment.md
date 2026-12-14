@@ -112,6 +112,37 @@ manifest, bind its config/content identity to the admitted image, and pull it
 anonymously. Only then select that digest through a protected consumer change.
 The toolchain tag is not a product release and never updates runtime aliases.
 
+### Operator runtime and credential
+
+Run admission proofs and the push on the operator's rootless Docker daemon, never
+on the host's system daemon. The rootless daemon runs as the operator's user with
+its own socket, images and containers, so CI work cannot reach other stacks;
+containers still run as UID 0 inside and get `/.dockerenv`. On the maintainer
+workstation it is the user `docker.socket` service and the `ci` context. Select
+it for the CI shell instead of changing the default context:
+
+```sh
+export DOCKER_HOST="unix://$XDG_RUNTIME_DIR/docker.sock"
+```
+
+Keep `DOCKER_HOST` unset in other shells, and do not add users to the `docker`
+group for this work.
+
+The package credential lives in the `prod` environment of the `audio-utils`
+Infisical project as `GHCR_USERNAME` and `GHCR_TOKEN`, a classic token limited to
+`read:packages` and `write:packages`. Log in to a private, temporary Docker
+configuration so the token never reaches `~/.docker/config.json`:
+
+```sh
+push_config=$(mktemp -d)
+infisical run --env=prod -- sh -c \
+  'printf %s "$GHCR_TOKEN" | docker --config "$1" login ghcr.io -u "$GHCR_USERNAME" --password-stdin' \
+  sh "$push_config"
+docker --config "$push_config" push "ghcr.io/bolens/audio-utils:ci-env-$KEY"
+docker --config "$push_config" logout ghcr.io
+rm -r -- "$push_config"
+```
+
 ## Consumer and successor changes
 
 The existing `development-environment` step in `.woodpecker/woodpecker.yml` pins
@@ -128,13 +159,18 @@ from its generated script's forge-resolved process directory; both contract
 paths are covered by admission. Successful task output is observed using the
 exact two-space live prefix and actual Python, Bash and Node summaries.
 
-The selected devenv 2.4.0 toolchain was admitted at source
-`70efe22f18478eecc5820917b60d391586aeb30e`, including all six runtime cases,
-both fault cases, the content audit and terminal container lifecycles. Its
-environment key is
-`fc9440ebb343154feb37d84e24801ebbe57ef9e2293b407d5993df99c0c8f7e3`.
-The published manifest
-`ghcr.io/bolens/audio-utils@sha256:b0ef44dbda7f790a6be00232df8bfc716f167b5e8e635d1ddb51874fdac314dd`
+The selected devenv 2.4.0 toolchain was admitted with environment key
+`b25c8a484c7d00d526d91a4cc4c0dd932a186c68714614340ebc095f619a239b`. The
+canonical baseline, both Gitea-path runs, the first GitHub-path run, the
+current-source negative, both fault cases and the content audit ran at source
+`2ce23857611ed934e125e9d84ab7c75381fc3d23`. The second GitHub-path run timed out
+in the MCP gateway's concurrency test; after the `tools/list` fork fix it passed
+at `10da49fe5a7db010174daad6d0c8cd94138e896e`, which changes no bound input.
+All container lifecycles were terminal. The image was prepared on the rootless
+operator daemon by running the recipe's two guarded phases as resource-limited
+containers and committing them, because rootless BuildKit RUN steps expose no
+cgroup limits to the guard. The published manifest
+`ghcr.io/bolens/audio-utils@sha256:803ce85526563c224b95561341d0dd143036872d23a8b4a60292a0eb1baef33e`
 was verified by an anonymous immutable pull. Consumer workflow and documentation
 changes preserve that key; protected PR/main delivery still verifies the final
 source through the selected image.
@@ -154,11 +190,10 @@ A mismatch never triggers an online fallback or a shared writable cache.
 ## Retained workflow boundaries
 
 This image replaces only the native Linux Nix step; it does not make the other
-five distribution/tool/minimum-runtime lanes network-independent. Retain hosted
-macOS, actual Docker runtime acceptance, exported Docker development-image and
-VS Code devcontainer checks, plus their required aggregate. The hosted Linux Nix
-fallback remains controlled by `WOODPECKER_NIX_CI`; Nix/devenv setup also serves
-the retained Docker export test.
+five distribution/tool/minimum-runtime lanes network-independent. Hosted macOS,
+exported Docker development-image and VS Code devcontainer checks are a manual
+fallback workflow; actual Docker runtime acceptance runs on main in the hosted
+publication bridge. Nix/devenv setup also serves the manual Docker export test.
 
 The hosted exact-image publication bridge retains scoped permissions and full
 Docker acceptance. Product signed-tag/release and signing/OIDC responsibilities

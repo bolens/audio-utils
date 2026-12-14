@@ -68,7 +68,8 @@ AUDIO_UTILS_ROOTS="$HOME/Music $HOME/Downloads"
 #   export AUDIO_UTILS_KEYFINDER_CLI_REV=8958d9219fda8a48952da365d19752e43ee81f63
 # Fail instead of resample/downmix:   export LOSSY_NO_RESAMPLE=1
 # Enrichment (util/audio/tags-lookup; the only networked tool — see docs/enrichment.md):
-#   export ACOUSTID_CLIENT_KEY=your-key
+#   ACOUSTID_CLIENT_KEY lives in Infisical (project audio-utils); run with
+#   infisical run --env=dev -- <command>
 #   export LOOKUP_DELAY=0.4
 # XDG overrides:
 #   export XDG_CONFIG_HOME="$HOME/.config"

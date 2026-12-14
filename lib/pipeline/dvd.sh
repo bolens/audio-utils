@@ -10,7 +10,7 @@ dvd_require_css() {
   fi
 
   # Last resort: ffmpeg DVD demuxer present (still needs libdvdcss at runtime).
-  if ffmpeg -hide_banner -demuxers 2>/dev/null | grep -qiE '[[:space:]]dvd($|[[:space:]])'; then
+  if grep -qiE '[[:space:]]dvd($|[[:space:]])' < <(ffmpeg -hide_banner -demuxers 2>/dev/null); then
     log_note "note: ffmpeg has dvd demuxer; libdvdcss still required at runtime for CSS discs"
     # Do not treat demuxer alone as success — CSS decrypt needs the library.
   fi

@@ -12,9 +12,8 @@ _TOOL="conversion/dsf-to-flac/dsf-to-flac.sh"
 _require_dsd_decoder() {
   local src
   src=$(fixture dsf)
-  ffprobe -v error -select_streams a:0 -show_entries stream=codec_name \
-    -of default=noprint_wrappers=1:nokey=1 "$src/tone.dsf" 2>/dev/null \
-    | grep -q '^dsd_' || skip "ffmpeg lacks a DSD decoder"
+  grep -q '^dsd_' < <(ffprobe -v error -select_streams a:0 -show_entries stream=codec_name \
+    -of default=noprint_wrappers=1:nokey=1 "$src/tone.dsf" 2>/dev/null) || skip "ffmpeg lacks a DSD decoder"
 }
 
 test_dsf_converts_to_24bit_flac_at_default_rate() {
@@ -107,7 +106,7 @@ EOF
 # Exercises sox when ffmpeg cannot demux DSDIFF (forced via shim if needed).
 test_dff_converts_via_sox_fallback() {
   require_cmd flac metaflac ffmpeg ffprobe flock sox
-  sox --help 2>&1 | grep -qE '(^|[[:space:]])dff([[:space:]]|$)' \
+  grep -qE '(^|[[:space:]])dff([[:space:]]|$)' < <(sox --help 2>&1) \
     || skip "sox lacks dff handler (install libsox-fmt-all)"
   local src rate bits
   src=$(fixture dff)

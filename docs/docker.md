@@ -66,8 +66,9 @@ product tags and `VERSION` remain separate.
 
 Preserve all six native identities and publishing dependencies, regenerate the
 validation profile, and verify protected GitHub and Gitea PR/main delivery.
-Rollback selects an accepted prior digest with compatible inputs. Retained macOS,
-real Docker runtime/export and devcontainer checks keep their own responsibilities.
+Rollback selects an accepted prior digest with compatible inputs. The manual
+macOS, Docker export and devcontainer fallback and the main-branch runtime
+acceptance bridge keep their own responsibilities.
 
 ## Files and ownership
 
@@ -160,7 +161,11 @@ Coordinate the flag and publishing-owner transition before merging this active
 configuration; a missing broker credential fails closed.
 
 The pinned socket-free Kaniko plugin builds one immutable candidate using only
-image-filtered `ghcr_username` and `ghcr_password`. A protected-ref broker lease
+image-filtered `ghcr_username` and `ghcr_password`. They are not repository
+secrets: the Woodpecker stack's `publisher-broker` serves them, and the lease below,
+through repo 11's secret extension. The operator's own GHCR credential is
+`GHCR_USERNAME` and `GHCR_TOKEN` in the `prod` environment of the `audio-utils`
+Infisical project. A protected-ref broker lease
 `github_publish_lease` provides a short-lived App token in memory for the exact
 source. The native helper verifies archive and registry config/source/platform,
 then dispatches the thin hosted Docker bridge and exits with a pending receipt.
@@ -172,7 +177,8 @@ configured `WOODPECKER_STATUS_CREATOR_ID`. The context prefix defaults to
 and runs the complete existing runtime fixture suite without rebuilding. It then
 copies the same digest to `sha-<full-commit>` and `latest`, rechecking protected
 main immediately before each write and refusing a conflicting immutable tag.
-The hosted Docker runtime remains an explicit migration exception.
+Hosted Docker runtime acceptance runs on main pushes and in this bridge; pull
+requests lint and build the image in Woodpecker instead.
 
 Before reverting the publishing flag, stop new publishing triggers and cancel or
 drain every active native candidate and hosted runtime/promotion bridge. Confirm

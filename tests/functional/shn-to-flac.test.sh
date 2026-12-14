@@ -12,9 +12,8 @@ _ASSET="$AU_REPO_ROOT/tests/assets/tone.shn"
 
 _require_shn_decoder() {
   [[ -f "$_ASSET" ]] || fail "missing vendored asset: $_ASSET"
-  ffprobe -v error -select_streams a:0 -show_entries stream=codec_name \
-    -of default=noprint_wrappers=1:nokey=1 "$_ASSET" 2>/dev/null \
-    | grep -qx shorten || skip "ffmpeg lacks a shorten decoder"
+  grep -qx shorten < <(ffprobe -v error -select_streams a:0 -show_entries stream=codec_name \
+    -of default=noprint_wrappers=1:nokey=1 "$_ASSET" 2>/dev/null) || skip "ffmpeg lacks a shorten decoder"
 }
 
 test_shn_converts_losslessly_to_flac() {

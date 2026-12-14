@@ -36,12 +36,18 @@ matching, then re-run `tags-lookup` to verify.
 ### Setup
 
 Register a free application key at
-<https://acoustid.org/new-application>, then:
+<https://acoustid.org/new-application> and add it as `ACOUSTID_CLIENT_KEY` to
+the `dev` environment of the `audio-utils` Infisical project (linked by
+[`.infisical.yaml`](../.infisical.yaml)) in the Infisical web UI, which keeps it
+out of shell history. Run the tool through Infisical so the key reaches only
+that process:
 
 ```bash
-export ACOUSTID_CLIENT_KEY=your-key
-make -C util/audio/tags-lookup convert ARGS="-j 1"
+infisical run --env=dev -- make -C util/audio/tags-lookup convert ARGS="-j 1"
 ```
+
+An exported `ACOUSTID_CLIENT_KEY` or `--client-key` still works without
+Infisical.
 
 ### Rate limiting
 

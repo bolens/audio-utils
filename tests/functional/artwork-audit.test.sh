@@ -13,7 +13,7 @@ _mk_cover() { # dest.jpg
 }
 
 _has_picture() {
-  metaflac --list --block-type=PICTURE -- "$1" 2>/dev/null | grep -q PICTURE
+  grep -q PICTURE < <(metaflac --list --block-type=PICTURE -- "$1" 2>/dev/null)
 }
 
 _setup_album() {

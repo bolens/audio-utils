@@ -20,12 +20,12 @@ fetch_tooling() {
     test "$(git -C "$target" rev-parse HEAD)" = "$revision"
 }
 python3 -m venv "$scratch/venv"
-"$scratch/venv/bin/pip" install --disable-pip-version-check ruff==0.15.20 zizmor==1.29.0
+"$scratch/venv/bin/pip" install --disable-pip-version-check ruff==0.17.7 zizmor==1.33.1
 export PATH="$scratch/venv/bin:$scratch:$PATH"
-fetch_tooling 7603518f305fb76f7bb1b9979f2692521f633b82 "$scratch/source"
+fetch_tooling cbe2f2d4e393819c9041853aee2b055807fec90d "$scratch/source"
 npm ci --ignore-scripts --no-audit --no-fund --prefix "$scratch/source/tools/source-lint"
 python3 "$scratch/source/scripts/lint-source.py" "$root"
-fetch_tooling 7159a187479e511a9420f8f4eec93246a43fea12 "$scratch/spec"
+fetch_tooling cbe2f2d4e393819c9041853aee2b055807fec90d "$scratch/spec"
 python3 "$scratch/spec/scripts/validate-spec-kit.py" --expected-version current "$root"
 # Same version and checksum as the pinned reusable-actionlint workflow.
 curl --fail --silent --show-error --location --retry 3 \

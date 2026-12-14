@@ -95,9 +95,9 @@ bluray_resolve_input() {
       printf '%s\n' bdmv
       return 0
     fi
-    if LC_ALL=C find -P "$path" -maxdepth 3 -type f \
+    if grep -q . < <(LC_ALL=C find -P "$path" -maxdepth 3 -type f \
       \( -iname '*.m2ts' -o -iname '*.mkv' -o -iname '*.mka' -o -iname '*.mp4' -o -iname '*.ts' \) \
-      -print -quit 2>/dev/null | grep -q .; then
+      -print -quit 2>/dev/null); then
       printf '%s\n' media_dir
       return 0
     fi

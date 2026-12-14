@@ -2,7 +2,7 @@
 
 [Documentation](docs/README.md)
 
-[![CI](https://github.com/bolens/audio-utils/actions/workflows/ci.yml/badge.svg)](https://github.com/bolens/audio-utils/actions/workflows/ci.yml)
+[![CI](https://woodpecker.bolens.dev/api/badges/11/status.svg)](https://woodpecker.bolens.dev/repos/11)
 
 Verified **audio conversion utilities** for Linux libraries (GNU userland; bash 4.3+). **FLAC** is the archive hub. Not macOS, BSD, BusyBox, or Alpine — see [requirements](docs/requirements.md).
 

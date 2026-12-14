@@ -9,7 +9,7 @@ convert_one() {
     return 1
   fi
 
-  if ! LC_ALL=C find -P "$dir" -maxdepth 0 -type d -empty | grep -q .; then
+  if ! grep -q . < <(LC_ALL=C find -P "$dir" -maxdepth 0 -type d -empty); then
     log_progress "skip (not empty): $dir"
     log_success "$dir" "skip" "" "" "not-empty"
     return 0

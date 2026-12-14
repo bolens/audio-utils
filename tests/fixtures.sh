@@ -128,7 +128,7 @@ _fixture_build_dff() {
     echo "fixture dff: sox required" >&2
     return 1
   }
-  sox --help 2>&1 | grep -qE '(^|[[:space:]])dff([[:space:]]|$)' || {
+  grep -qE '(^|[[:space:]])dff([[:space:]]|$)' < <(sox --help 2>&1) || {
     echo "fixture dff: sox lacks dff handler (install libsox-fmt-all)" >&2
     return 1
   }

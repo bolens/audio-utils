@@ -7,6 +7,6 @@ git rev-parse --show-toplevel >/dev/null
 for tool in git bash python3 node shellcheck ruff actionlint hadolint zizmor ffmpeg ffprobe flac sox mediainfo fpcalc rsgain; do
   command -v "${tool}" >/dev/null || { echo "Missing development tool: ${tool}" >&2; exit 1; }
 done
-shellcheck --version | rg -q 'version: 0.11.0'
+rg -q 'version: 0.12.0' <<<"$(shellcheck --version)"
 node -e 'if (Number(process.versions.node.split(".")[0]) !== 26) process.exit(1)'
 printf "%s\n" "Development tools ready. See .devcontainer/README.md for repository checks."

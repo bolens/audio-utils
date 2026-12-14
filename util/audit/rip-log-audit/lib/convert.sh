@@ -5,16 +5,16 @@
 _riplog_detect() {
   local log=$1 head
   head=$(head -n 40 -- "$log" 2>/dev/null || true)
-  if printf '%s\n' "$head" | grep -qiE 'Exact Audio Copy|EAC extraction logfile'; then
+  if grep -qiE 'Exact Audio Copy|EAC extraction logfile' <<<"$head"; then
     printf 'eac\n'; return 0
   fi
-  if printf '%s\n' "$head" | grep -qiE '^XLD |X Lossless Decoder'; then
+  if grep -qiE '^XLD |X Lossless Decoder' <<<"$head"; then
     printf 'xld\n'; return 0
   fi
-  if printf '%s\n' "$head" | grep -qiE 'whipper|morituri'; then
+  if grep -qiE 'whipper|morituri' <<<"$head"; then
     printf 'whipper\n'; return 0
   fi
-  if printf '%s\n' "$head" | grep -qiE 'CUETools|CUERipper'; then
+  if grep -qiE 'CUETools|CUERipper' <<<"$head"; then
     printf 'cuetools\n'; return 0
   fi
   if grep -qiE 'Exact Audio Copy|EAC extraction logfile' -- "$log" 2>/dev/null; then

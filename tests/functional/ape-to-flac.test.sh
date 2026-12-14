@@ -12,9 +12,8 @@ _ASSET="$AU_REPO_ROOT/tests/assets/tone.ape"
 
 _require_ape_decoder() {
   [[ -f "$_ASSET" ]] || fail "missing vendored asset: $_ASSET"
-  ffprobe -v error -select_streams a:0 -show_entries stream=codec_name \
-    -of default=noprint_wrappers=1:nokey=1 "$_ASSET" 2>/dev/null \
-    | grep -qx ape || skip "ffmpeg lacks an ape decoder"
+  grep -qx ape < <(ffprobe -v error -select_streams a:0 -show_entries stream=codec_name \
+    -of default=noprint_wrappers=1:nokey=1 "$_ASSET" 2>/dev/null) || skip "ffmpeg lacks an ape decoder"
 }
 
 test_ape_converts_losslessly_to_flac() {

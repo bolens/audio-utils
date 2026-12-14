@@ -67,7 +67,7 @@ Fail closed (reject instead):
 LOSSY_NO_RESAMPLE=1
 ```
 
-Verification: duration within ~50ms; stream probe OK. Skip is probe-only (lossy cannot MD5-match PCM).
+Verification: duration within ~50ms (WMA also allows two frames of padding, because the format cannot record end trimming); stream probe OK. Skip is probe-only (lossy cannot MD5-match PCM).
 
 ## See also
 

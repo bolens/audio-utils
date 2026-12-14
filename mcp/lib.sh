@@ -32,7 +32,7 @@ mcp_version() {
 
 mcp_json_escape() {
   # Escape a string for inclusion inside JSON double quotes.
-  local s=$1 out='' c i
+  local s=$1 out='' c i code
   local -i n=${#s}
   for ((i = 0; i < n; i++)); do
     c=${s:i:1}
@@ -45,9 +45,11 @@ mcp_json_escape() {
       $'\b') out+='\b' ;;
       $'\f') out+='\f' ;;
       *)
-        # Control chars U+0000–U+001F → \u00XX
-        if [[ $(printf '%d' "'$c") -lt 32 ]]; then
-          printf -v out '%s\\u%04x' "$out" "$(printf '%d' "'$c")"
+        # Control chars U+0000–U+001F → \u00XX. printf -v avoids a fork per
+        # character, which dominated tools/list time.
+        printf -v code '%d' "'$c"
+        if ((code < 32)); then
+          printf -v out '%s\\u%04x' "$out" "$code"
         else
           out+=$c
         fi
@@ -505,16 +507,23 @@ mcp_discover() {
   done
 }
 
-mcp_resolve_index() {
-  # Resolve CLI or MCP name → index into MCP_TOOL_* arrays.
+mcp_index_of() {
+  # Resolve CLI or MCP name → MCP_INDEX without a subshell (hot path).
   local want=$1 i
   for i in "${!MCP_TOOL_NAMES[@]}"; do
     if [[ "${MCP_TOOL_NAMES[i]}" == "$want" || "${MCP_TOOL_MCP[i]}" == "$want" ]]; then
-      printf '%s' "$i"
+      MCP_INDEX=$i
       return 0
     fi
   done
   return 1
+}
+
+mcp_resolve_index() {
+  # Resolve CLI or MCP name → index into MCP_TOOL_* arrays.
+  local MCP_INDEX
+  mcp_index_of "$1" || return 1
+  printf '%s' "$MCP_INDEX"
 }
 
 mcp_resolve_script() {
@@ -616,17 +625,25 @@ mcp_format_run_result() {
 # --- shared input schema JSON fragment ----------------------------------------
 
 mcp_tool_supports_flag() {
-  local tool=$1 flag=$2 idx help
-  idx=$(mcp_resolve_index "$tool") || return 1
+  local tool=$1 flag=$2 idx help MCP_INDEX
+  mcp_index_of "$tool" || return 1
+  idx=$MCP_INDEX
   help=${MCP_TOOL_HELP[idx]}
   if [[ -z "$help" ]]; then
     help=$("${MCP_TOOL_PATH[idx]}" --help 2>&1 || true)
     MCP_TOOL_HELP[idx]=$help
   fi
-  if grep -Ei "(${flag}.*reject|reject.*${flag})" <<<"$help" >/dev/null; then
+  # Bash regex instead of grep: tools/list probes ~9 flags for every tool, and
+  # two grep processes per probe made listing slow enough to time out clients.
+  # [^\n] keeps the reject check within one line, as grep did.
+  local nl=$'\n' had_nocase=1
+  shopt -q nocasematch || { shopt -s nocasematch; had_nocase=0; }
+  if [[ $help =~ (${flag}[^${nl}]*reject|reject[^${nl}]*${flag}) ]]; then
+    ((had_nocase)) || shopt -u nocasematch
     return 1
   fi
-  grep -Eq "(^|[[:space:]/])${flag}([=[:space:]/,]|$)" <<<"$help"
+  ((had_nocase)) || shopt -u nocasematch
+  [[ $help =~ (^|[[:space:]/])${flag}([=[:space:]/,]|$) ]]
 }
 
 mcp_shared_props_json() {

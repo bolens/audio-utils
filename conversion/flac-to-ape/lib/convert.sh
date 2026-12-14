@@ -86,7 +86,7 @@ convert_one() {
   notes="converted;level=$level"
   ((force_reconvert)) && notes="reconverted;level=$level"
   # mac writes no tags; surface the loss instead of hiding it (see README).
-  if flac_tag_export "$flac" | grep -q .; then
+  if grep -q . < <(flac_tag_export "$flac"); then
     notes="${notes};tags=dropped"
     log_note "note: APE output carries no tags (mac limitation): $ape"
   fi

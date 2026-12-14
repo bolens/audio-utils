@@ -13,7 +13,7 @@ depends_on:
   - functional-latest
 clone:
   git:
-    image: woodpeckerci/plugin-git:2.11.0@sha256:9802cb7852dcf31f9c5c1d1ddeadfb9002d4fae85751f7b6a792eedb267bcc59
+    image: woodpeckerci/plugin-git:2.12.1@sha256:b8d2401997be68ec25d62bd753fe5d30236e029fe007a5e823177e0e485ae205
     settings:
       depth: 0
       partial: false
@@ -23,7 +23,7 @@ when:
     evaluate: CI_FORGE_TYPE == "github" && CI_FORGE_URL == "https://github.com" && CI_REPO == "bolens/audio-utils"
 steps:
   - name: authorize-candidate
-    image: node:26-trixie@sha256:6d2c7d5d074bf72f81ddc252b4fbb5d625bc028eeda49cb4b8c2ff8eda1ee617
+    image: node:26-trixie@sha256:dbb2466ce9312874d6fb2e7424c0b85a11ba3da17d1c322d0760c78c47d031ff
     environment:
       WOODPECKER_PUBLISH_LEASE:
         from_secret: github_publish_lease
@@ -31,7 +31,7 @@ steps:
       - apt-get update && apt-get install -y --no-install-recommends gh git python3 skopeo ca-certificates
       - python3 scripts/ci/woodpecker-publish.py prepare
   - name: build-candidate
-    image: woodpeckerci/plugin-kaniko:2.3.4@sha256:497071c44ffd0c24d6e3e3e49993c33a6544eb30a5e3f887c031d2b643238432
+    image: woodpeckerci/plugin-kaniko:2.3.5@sha256:a481d1dbf661af90b6781735438a35c7b03a9d20510a8b4e5aa16166ea609e0b
     settings:
       registry: ghcr.io
       repo: bolens/audio-utils
@@ -49,7 +49,7 @@ steps:
         --label=org.opencontainers.image.source=https://github.com/bolens/audio-utils
         --label=org.opencontainers.image.revision=${CI_COMMIT_SHA}
   - name: verify-candidate-identity
-    image: node:26-trixie@sha256:6d2c7d5d074bf72f81ddc252b4fbb5d625bc028eeda49cb4b8c2ff8eda1ee617
+    image: node:26-trixie@sha256:dbb2466ce9312874d6fb2e7424c0b85a11ba3da17d1c322d0760c78c47d031ff
     environment:
       WOODPECKER_PUBLISH_LEASE:
         from_secret: github_publish_lease

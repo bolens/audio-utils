@@ -65,7 +65,7 @@ au_so_present() {
   local name="$1" hit
   [[ -n "$name" ]] || return 1
   if command -v ldconfig >/dev/null 2>&1; then
-    if ldconfig -p 2>/dev/null | grep -qiE "${name}\\.so"; then
+    if grep -qiE "${name}\\.so" < <(ldconfig -p 2>/dev/null); then
       return 0
     fi
   fi

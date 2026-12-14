@@ -51,23 +51,22 @@ Fleet policy: <https://github.com/bolens/.github/blob/main/RELEASING.md>.
 
 The native Woodpecker core checks maintained JavaScript and Python files selected
 by [`.github/source-lint.json`](.github/source-lint.json), using
-[`scripts/ci/check-fleet.sh`](scripts/ci/check-fleet.sh) and the same pinned fleet
-tooling as [the hosted Source lint fallback](.github/workflows/source-lint.yml).
-The hosted check runs whenever either `WOODPECKER_LINUX_CI` or
-`WOODPECKER_PUBLISHING` is not `true`. After the paired cutover is accepted,
-require all six native PR checks plus `Development environment` and `Docker runtime`
-on the current head; do not require an intentionally skipped fallback.
+[`scripts/ci/check-fleet.sh`](scripts/ci/check-fleet.sh) with pinned fleet
+tooling, including Spec Kit validation, actionlint and zizmor. The duplicate hosted
+CI, Source lint and Workflow lint workflows are retired. Require the six native PR
+checks on the current head.
 
-Use the [shared local reproduction instructions](https://github.com/bolens/.github/blob/7603518f305fb76f7bb1b9979f2692521f633b82/docs/source-lint.md)
+Use the [shared local reproduction instructions](https://github.com/bolens/.github/blob/cbe2f2d4e393819c9041853aee2b055807fec90d/docs/source-lint.md)
 with the same pinned tooling revision. Review exclusions when adding source files;
 generated and imported files retain their native validation. See the
 [cutover contract](docs/docker.md) for profile, flag, and protection ordering.
 
 ## Container delivery
 
-Docker PR checks build the runtime image and run `make test-docker`. Keep
-`Docker runtime` required alongside native checks and the retained development
-environment gates, including macOS and actual Docker execution.
+Woodpecker PR checks lint both Dockerfiles and build the runtime and
+devcontainer images without pushing. `make test-docker` runs on main in the hosted
+`Docker runtime` job and the exact-image bridge. Run the manual Development
+environment workflow for changes to the macOS, Docker export or devcontainer setup.
 
 With `WOODPECKER_PUBLISHING=true`, the broker policy and full Woodpecker profile
 must be enabled together. Canonical main pushes build an immutable candidate in
@@ -90,8 +89,8 @@ The native Linux development gate consumes an immutable public GHCR manifest and
 runs the current checkout through the image's input-key checker with networking
 disabled. The [offline CI environment guide](docs/offline-ci-environment.md) owns
 preparation, content verification, full-gate/fault admission and successor updates.
-Keep all six native checks, `Development environment`, `Docker runtime` and the
-byte-identical generated validation profile required through normal protected delivery.
+Keep all six native checks and the byte-identical generated validation profile
+required through normal protected delivery.
 
 For each successor: admit content, all six gate cases and both faults; publish
 only immutable `ci-env-KEY`; verify the public manifest digest and anonymous pull;
