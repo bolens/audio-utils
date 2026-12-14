@@ -187,6 +187,27 @@ and publicly verify it, then review the new inputs and digest together. Rollback
 uses a normal protected change to an accepted compatible source/key/digest pair.
 A mismatch never triggers an online fallback or a shared writable cache.
 
+### Cleanup after confirmation
+
+Clean up as soon as the admission is confirmed, without waiting to be asked. An
+admission is confirmed when the consumer pin has merged, merged-main validation
+passes through the pinned digest, and the anonymous digest pull has succeeded.
+Then remove from the operator's rootless daemon, by exact name or digest:
+
+- the candidate, build-phase and fault-injection images, and any containers left
+  from proof cases;
+- local copies of the published digest and of superseded consumer digests,
+  because GHCR keeps the published images;
+- base images pulled only for the build, and that build's cache.
+
+Also remove the per-case source clones and scratch build contexts. Keep the
+private evidence record (case logs, lifecycle and observer outputs) on private
+persistent storage, not in a temporary directory that a reboot clears. Never
+delete the published `ci-env-KEY` tag or an accepted rollback digest from GHCR,
+and never prune the host's system daemon or images belonging to other work on
+the rootless daemon. If the admission is abandoned or refused, clean up the same
+way once its evidence is retained.
+
 ## Retained workflow boundaries
 
 This image replaces only the native Linux Nix step; it does not make the other
