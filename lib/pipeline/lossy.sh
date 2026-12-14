@@ -82,6 +82,19 @@ durations_match() {
   }'
 }
 
+# Duration tolerance in seconds for FAMILY output at RATE Hz. Args: family rate
+# Every family allows 50ms. WMA cannot record encoder delay or end trimming, so
+# a complete encode may also carry up to two 2048-sample frames of padding.
+lossy_duration_tolerance() {
+  local family="${1,,}" rate="${2:-0}"
+  case "$family" in
+    wma)
+      awk -v r="$rate" 'BEGIN { if (r > 0) printf "%.6f\n", 0.05 + 4096 / r; else print "0.05" }'
+      ;;
+    *) printf '%s\n' 0.05 ;;
+  esac
+}
+
 # True if ffmpeg lists encoder NAME as its own encoder field (e.g. libmp3lame, aac).
 require_ffmpeg_encoder() {
   local name="$1"
@@ -365,7 +378,7 @@ lossy_convert_one() {
   local dest_ext="${AU_DEST_EXT:?AU_DEST_EXT required}"
   local family="${LOSSY_FAMILY:?LOSSY_FAMILY required}"
   local out="${flac%.*}.${dest_ext}"
-  local dest_dir tmpdir enc_out prep md5 sha notes="" d1 d2
+  local dest_dir tmpdir enc_out prep md5 sha notes="" d1 d2 dur_tol
   local force_reconvert=0
   local quality="${LOSSY_QUALITY_NAME:-${LOSSY_DEFAULT_QUALITY:-}}"
 
@@ -422,10 +435,11 @@ lossy_convert_one() {
     return 1
   fi
 
-  if ! durations_match "$prep" "$enc_out" 0.05; then
+  dur_tol=$(lossy_duration_tolerance "$family" "$(audio_sample_rate "$prep" || true)")
+  if ! durations_match "$prep" "$enc_out" "$dur_tol"; then
     d1=$(audio_duration_sec "$prep" || echo "?")
     d2=$(audio_duration_sec "$enc_out" || echo "?")
-    log_fail "$flac" "duration mismatch (>50ms)" "src=${d1}s out=${d2}s"
+    log_fail "$flac" "duration mismatch (>${dur_tol}s)" "src=${d1}s out=${d2}s"
     cleanup
     return 1
   fi
